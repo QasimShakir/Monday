@@ -27,11 +27,22 @@ public class MorningSequenceManager : MonoBehaviour
     [Header("Wake Up Settings")]
     public float fadeDuration = 3f;
 
+    public static MorningSequenceManager Instance { get; private set; }
+
+    // True once the player is standing and free to move. Until then PlayerInteractor
+    // only allows the alarm clock.
+    public bool IsFinished { get; private set; }
+
     private bool isWakingUp = false;
     private bool canBlink = false;
 
     // Cached Depth of Field override (the Volume itself is never touched)
     private DepthOfField dof;
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     void Start()
     {
@@ -78,6 +89,18 @@ public class MorningSequenceManager : MonoBehaviour
             topLid.localScale = currentScale;
             bottomLid.localScale = currentScale;
         }
+    }
+
+    // True if this Interactable's On Interact event turns off the alarm, and it's still ringing.
+    public bool IsActiveAlarm(Interactable interactable)
+    {
+        if (isWakingUp || interactable == null) return false;
+
+        for (int i = 0; i < interactable.onInteract.GetPersistentEventCount(); i++)
+            if (interactable.onInteract.GetPersistentTarget(i) == this &&
+                interactable.onInteract.GetPersistentMethodName(i) == nameof(StopAlarmAndWakeUp))
+                return true;
+        return false;
     }
 
     public void StopAlarmAndWakeUp()
@@ -149,6 +172,7 @@ public class MorningSequenceManager : MonoBehaviour
         bottomLid.gameObject.SetActive(false);
 
         if (playerController != null) playerController.enabled = true;
+        IsFinished = true;
 
         // Player is free to move now: start the task list tutorial
         if (TutorialManager.Instance != null) TutorialManager.Instance.BeginAfterMorningRoutine();

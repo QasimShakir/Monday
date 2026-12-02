@@ -28,6 +28,7 @@ public class PlayerInteractor : MonoBehaviour
     void Update()
     {
         bool blocked = TaskListPopup.Instance != null && TaskListPopup.Instance.IsOpen;
+        blocked |= RatHuntMinigame.Instance != null && RatHuntMinigame.Instance.IsPeeking;
 
         // Reset UI every frame
         if (crosshair != null)
@@ -49,27 +50,53 @@ public class PlayerInteractor : MonoBehaviour
 
         // Look for something to interact with (trigger volumes are ignored so they can't block the ray)
         Ray ray = new Ray(transform.position, transform.forward);
+
+        // Still in the morning sequence: only the alarm clock works
+        MorningSequenceManager morning = MorningSequenceManager.Instance;
+        if (morning != null && !morning.IsFinished)
+        {
+            LookForAlarm(ray, morning);
+            return;
+        }
+
         if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance,
                              Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             return;
 
         Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
         Pickupable pickupable = hit.collider.GetComponentInParent<Pickupable>();
+        LookUnderSpot lookUnder = hit.collider.GetComponentInParent<LookUnderSpot>();
+        if (lookUnder != null && !lookUnder.CanLookUnder) lookUnder = null;
 
-        if (interactable != null)
-        {
-            ShowPrompt(pickupable != null ? "[E] Inspect   [Left Click] Pick up" : "[E] Inspect");
-            if (Input.GetKeyDown(KeyCode.E)) interactable.TriggerInteraction();
-        }
-        else if (pickupable != null)
-        {
-            ShowPrompt("[Left Click] Pick up");
-        }
+        // One prompt listing every action available on this object
+        string prompt = "";
+        if (interactable != null) prompt += "[E] Inspect   ";
+        if (lookUnder != null) prompt += "[F] Look under   ";
+        if (pickupable != null) prompt += "[Left Click] Pick up";
+        if (prompt != "") ShowPrompt(prompt.TrimEnd());
+
+        if (interactable != null && Input.GetKeyDown(KeyCode.E)) interactable.TriggerInteraction();
+        if (lookUnder != null && Input.GetKeyDown(KeyCode.F)) lookUnder.LookUnder();
 
         if (pickupable != null && Input.GetMouseButtonDown(0))
         {
             held = pickupable;
             held.PickUp(holdPoint);
+        }
+    }
+
+    // Checks everything along the ray, so the bed's collider can't hide the clock from the player
+    void LookForAlarm(Ray ray, MorningSequenceManager morning)
+    {
+        foreach (RaycastHit hit in Physics.RaycastAll(ray, interactionDistance,
+                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
+            if (!morning.IsActiveAlarm(interactable)) continue;
+
+            ShowPrompt("[E] Inspect");
+            if (Input.GetKeyDown(KeyCode.E)) interactable.TriggerInteraction();
+            return;
         }
     }
 
