@@ -30,6 +30,10 @@ public class BrushingMinigame : MonoBehaviour
     [SerializeField] private FirstPersonController playerController;
     [SerializeField] private PlayerInteractor playerInteractor;
 
+    [Header("Task")]
+    [Tooltip("Id of the task in TaskManager, also used for analytics.")]
+    [SerializeField] private string taskId = AnalyticsManager.BrushingTask;   // "brush_teeth"
+
     [Header("Plaque Grid")]
     [SerializeField] private int columns = 8;
     [SerializeField] private int rows = 4;
@@ -255,7 +259,12 @@ public class BrushingMinigame : MonoBehaviour
             if (germs.Count == 0)
             {
                 finishTimer = finishDelay;
-                AnalyticsManager.CompleteTask(AnalyticsManager.BrushingTask);
+                if (TaskManager.Instance != null)
+                {
+                    TaskManager.Instance.Unlock(taskId);    // in case it was never shown on the list
+                    TaskManager.Instance.Complete(taskId);
+                }
+                AnalyticsManager.CompleteTask(taskId);
                 if (brushImage != null) brushImage.color = brushBaseColor;
                 ShowFeedback("Done.", finishDelay + 1f);
             }
