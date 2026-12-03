@@ -38,7 +38,11 @@ public class TutorialManager : MonoBehaviour
         if (tipText) tipText.gameObject.SetActive(false);
     }
 
-    void Start() { TaskManager.Instance.TaskCompleted += OnTaskCompleted; }
+    void Start()
+    {
+        TaskManager.Instance.TaskCompleted += OnTaskCompleted;
+        UIStyle.ApplyUnlessOverridden(tipText, UIStyle.Preset.Tip);
+    }
     void OnDestroy() { if (TaskManager.Instance != null) TaskManager.Instance.TaskCompleted -= OnTaskCompleted; }
 
     // Call this when the morning routine ends
@@ -84,7 +88,7 @@ public class TutorialManager : MonoBehaviour
     IEnumerator ShowTip()
     {
         if (tipText == null) yield break;
-        tipText.text = tipMessage;
+        tipText.text = UIStyle.Keys(tipMessage);
         tipText.gameObject.SetActive(true);
         yield return new WaitForSeconds(tipSeconds);
         tipText.gameObject.SetActive(false);

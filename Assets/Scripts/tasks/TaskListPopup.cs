@@ -27,7 +27,11 @@ public class TaskListPopup : MonoBehaviour
         panel.SetActive(false);
     }
 
-    void Start() { TaskManager.Instance.Changed += Refresh; }
+    void Start()
+    {
+        TaskManager.Instance.Changed += Refresh;
+        UIStyle.ApplyUnlessOverridden(taskText, UIStyle.Preset.Note);
+    }
     void OnDestroy() { if (TaskManager.Instance != null) TaskManager.Instance.Changed -= Refresh; }
 
     void Update()
