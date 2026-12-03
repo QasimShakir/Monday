@@ -8499,6 +8499,17 @@ MonoBehaviour:
   blinkOpenScale: 1.2
   initialBlackoutTime: 2
   fadeDuration: 3
+  voiceAudio: {fileID: 0}
+  wheresAlarmClip: {fileID: 8300000, guid: 1c19fef95f3e4114d96e407ff020ced8, type: 3}
+  wheresAlarmDelay: 2
+  wheresAlarmSubtitle: Ugh... where's that alarm?
+  yawnClip: {fileID: 8300000, guid: ba7a5d974ba4f654c9b6e59cee1ee73c, type: 3}
+  yawnDelay: 0.3
+  yawnSubtitle: '[Yawns]'
+  wheresAlarmGain: 2.5
+  yawnGain: 2.5
+  alarmDuckVolume: 0.35
+  duckFadeTime: 0.25
 --- !u!4 &1563306461
 Transform:
   m_ObjectHideFlags: 0

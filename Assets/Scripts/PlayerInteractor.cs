@@ -17,6 +17,7 @@ public class PlayerInteractor : MonoBehaviour
     void Start()
     {
         if (promptText != null) promptText.gameObject.SetActive(false);
+        UIStyle.ApplyUnlessOverridden(promptText, UIStyle.Preset.Prompt);
 
         // Empty child of the camera where carried objects sit
         holdPoint = new GameObject("HoldPoint").transform;
@@ -111,7 +112,7 @@ public class PlayerInteractor : MonoBehaviour
         if (crosshair != null) crosshair.color = Color.red;
         if (promptText != null)
         {
-            promptText.text = message;
+            promptText.text = UIStyle.Keys(message);
             promptText.gameObject.SetActive(true);
         }
     }

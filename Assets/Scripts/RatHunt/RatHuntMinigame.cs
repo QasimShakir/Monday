@@ -49,6 +49,10 @@ public class RatHuntMinigame : MonoBehaviour
     private float timeLeft;
     private float grabTimer;
     private float messageTimer;
+    private Coroutine messagePop;
+
+    private const float MessageFade = 0.35f;
+    private const int LowTimeSeconds = 10;
 
     public bool IsPeeking { get; private set; }
     public bool CanPeek => enabled && !IsPeeking && playerController != null && playerController.enabled;
@@ -74,6 +78,8 @@ public class RatHuntMinigame : MonoBehaviour
         cam = playerController.GetComponentInChildren<Camera>().transform;
         if (hudText != null) hudText.text = "";
         if (messageText != null) messageText.text = "";
+        UIStyle.ApplyUnlessOverridden(hudText, UIStyle.Preset.Hud);
+        UIStyle.ApplyUnlessOverridden(messageText, UIStyle.Preset.Banner);
 
         rat.Init(playerController.transform, spots);
         rat.HideAt(RandomSpot());
@@ -210,11 +216,15 @@ public class RatHuntMinigame : MonoBehaviour
                       : canGrab ? "[Left Click] Grab!"
                       : rat.IsExhausted ? "It's getting tired!"
                       : "Catch the rat!";
+        status = UIStyle.Keys(status);
 
         if (timeLimit > 0f)
         {
+            // Fixed-width digits so the timer doesn't wobble; red when time is short
             int seconds = Mathf.CeilToInt(timeLeft);
-            status += "   " + (seconds / 60) + ":" + (seconds % 60).ToString("00");
+            string clock = (seconds / 60) + ":" + (seconds % 60).ToString("00");
+            string color = seconds <= LowTimeSeconds ? UIStyle.WarnColor : UIStyle.KeyColor;
+            status += "    <color=" + color + "><mspace=0.6em>" + clock + "</mspace></color>";
         }
         hudText.text = status;
     }
@@ -223,13 +233,18 @@ public class RatHuntMinigame : MonoBehaviour
     {
         if (messageText == null) { Debug.Log("[RatHunt] " + message); return; }
         messageText.text = message;
+        messageText.alpha = 1f;
         messageTimer = duration;
+
+        if (messagePop != null) StopCoroutine(messagePop);
+        messagePop = StartCoroutine(UIStyle.Pop(messageText.transform));
     }
 
     private void TickMessage()
     {
         if (messageText == null || messageTimer <= 0f) return;
         messageTimer -= Time.deltaTime;
+        messageText.alpha = Mathf.Clamp01(messageTimer / MessageFade);   // fade out at the end
         if (messageTimer <= 0f) messageText.text = "";
     }
 }

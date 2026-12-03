@@ -106,6 +106,8 @@ public class BrushingMinigame : MonoBehaviour
     private float winceTimer;
 
     private float feedbackTimer;
+    private bool textStyled;
+    private Coroutine feedbackPop;
     private float finishTimer = -1f;              // >= 0 while showing "Done."
 
     public float Cleanliness => cleanliness;
@@ -133,6 +135,13 @@ public class BrushingMinigame : MonoBehaviour
         Cursor.visible = true;
 
         if (hint != null) hint.SetActive(false);
+
+        if (!textStyled)
+        {
+            textStyled = true;
+            UIStyle.ApplyUnlessOverridden(cleanlinessText, UIStyle.Preset.Hud);
+            UIStyle.ApplyUnlessOverridden(feedbackText, UIStyle.Preset.Banner);
+        }
 
         brushImage = brush.GetComponent<Image>();
         if (brushImage != null) brushBaseColor = brushImage.color;
@@ -503,15 +512,26 @@ public class BrushingMinigame : MonoBehaviour
     private void ShowFeedback(string message, float duration)
     {
         if (feedbackText == null) return;
+
+        // Pop only when the message changes, so repeated combo updates don't jitter
+        bool isNew = feedbackText.text != message || feedbackTimer <= 0f;
         feedbackText.text = message;
+        feedbackText.alpha = 1f;
         feedbackText.gameObject.SetActive(true);
         feedbackTimer = duration;
+
+        if (isNew)
+        {
+            if (feedbackPop != null) StopCoroutine(feedbackPop);
+            feedbackPop = StartCoroutine(UIStyle.Pop(feedbackText.transform));
+        }
     }
 
     private void TickFeedback(float dt)
     {
         if (feedbackText == null || feedbackTimer <= 0f) return;
         feedbackTimer -= dt;
+        feedbackText.alpha = Mathf.Clamp01(feedbackTimer / 0.3f);   // fade out at the end
         if (feedbackTimer <= 0f) feedbackText.text = "";
     }
 
