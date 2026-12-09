@@ -2,8 +2,12 @@ using UnityEngine;
 
 public class DoorController : MonoBehaviour
 {
+    // Every door opens this far, whatever Open Angle says
+    public const float SwingAngle = 70f;
+
     public bool isOpen = false;
-    public float openAngle = 90f; 
+    [Tooltip("Only the sign is used: positive or negative picks which way the door swings. It always opens 70 degrees.")]
+    public float openAngle = 70f;
     public float swingSpeed = 5f;
 
     private Quaternion closedRotation;
@@ -12,7 +16,8 @@ public class DoorController : MonoBehaviour
     void Start()
     {
         closedRotation = transform.localRotation;
-        openRotation = Quaternion.Euler(transform.localEulerAngles + Vector3.up * openAngle);
+        float angle = openAngle < 0f ? -SwingAngle : SwingAngle;
+        openRotation = Quaternion.Euler(transform.localEulerAngles + Vector3.up * angle);
     }
 
     void Update()
