@@ -89,12 +89,19 @@ public class TaskListPopup : MonoBehaviour
         var sb = new StringBuilder();
         foreach (var t in TaskManager.Instance.Tasks)
         {
-            if (!t.unlocked) continue;
-            string line = "· " + t.title;
-            sb.AppendLine(t.done ? "<s>" + line + "</s>" : line);
+            if (t.done)
+                sb.AppendLine("<color=" + DoneColor + "><s>· " + t.title + "</s></color>");
+            else if (t.unlocked)
+                sb.AppendLine("<mark=" + HighlightColor + "><b>· " + t.title + "</b></mark>");
+            else
+                sb.AppendLine("<color=" + LockedColor + ">· " + t.title + " <size=75%>(locked)</size></color>");
         }
         taskText.text = sb.ToString();
     }
+
+    const string DoneColor = "#C0392B";        // red, struck out
+    const string HighlightColor = "#FFD54A66"; // highlighter-pen yellow behind the active tasks
+    const string LockedColor = "#2A2A4466";    // faded ink
 
     static bool KeyDown(string name)
     {

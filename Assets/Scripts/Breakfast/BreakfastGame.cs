@@ -35,6 +35,8 @@ public partial class BreakfastGame : MonoBehaviour
     [Header("Task")]
     [Tooltip("Id of the task in TaskManager, also used for analytics.")]
     public string taskId = AnalyticsManager.BreakfastTask;
+    [Tooltip("How the task reads on the task list.")]
+    public string taskTitle = "I'm starving. Read the recipe note in the kitchen and make breakfast.";
 
     [Header("Recipe")]
     public int eggsNeeded = 2;
@@ -153,6 +155,9 @@ public partial class BreakfastGame : MonoBehaviour
 
     void Start()
     {
+        // Put breakfast on the task list (locked until the tutorial unlocks it)
+        if (TaskManager.Instance != null) TaskManager.Instance.Register(taskId, taskTitle);
+
         FindItems();
         BreakfastItem burner = Item(BreakfastItem.Role.Burner);
         if (burner != null) burner.SetGlow(BurnerOff, 0f);
@@ -180,6 +185,7 @@ public partial class BreakfastGame : MonoBehaviour
     public void Begin()
     {
         if (step != Step.NotStarted) return;
+        if (!TaskManager.CanStart(taskId)) return;
         if (counterArea == null)
         {
             Debug.LogError("[Breakfast] Counter Area isn't set on BreakfastGame.", this);
@@ -194,7 +200,6 @@ public partial class BreakfastGame : MonoBehaviour
 
         step = Step.Gather;
         if (startNote != null) startNote.enabled = false;
-        if (TaskManager.Instance != null) TaskManager.Instance.Unlock(taskId);
 
         if (hud == null) hud = BreakfastHud.Create();
         hud.SetCardVisible(true);
@@ -829,7 +834,6 @@ public partial class BreakfastGame : MonoBehaviour
 
         if (TaskManager.Instance != null)
         {
-            TaskManager.Instance.Unlock(taskId);
             TaskManager.Instance.Complete(taskId);
         }
         AnalyticsManager.CompleteTask(taskId);

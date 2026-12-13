@@ -89,7 +89,7 @@ public class RatHuntMinigame : MonoBehaviour
 
     public void LookUnder(LookUnderSpot spot)
     {
-        if (CanPeek) StartCoroutine(Peek(spot));
+        if (CanPeek && TaskManager.CanStart(taskId)) StartCoroutine(Peek(spot));
     }
 
     private IEnumerator Peek(LookUnderSpot spot)
@@ -188,7 +188,6 @@ public class RatHuntMinigame : MonoBehaviour
 
         if (TaskManager.Instance != null)
         {
-            TaskManager.Instance.Unlock(taskId);    // in case it was never shown on the list
             TaskManager.Instance.Complete(taskId);
         }
         AnalyticsManager.CompleteTask(taskId);

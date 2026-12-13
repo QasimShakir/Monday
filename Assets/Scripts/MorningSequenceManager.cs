@@ -67,10 +67,8 @@ public class MorningSequenceManager : MonoBehaviour
         Instance = this;
     }
 
-    void Start()
+    IEnumerator Start()
     {
-        AnalyticsManager.BeginPlaythrough();
-
         // Cache the DoF override once
         if (globalVolume == null)
         {
@@ -87,6 +85,22 @@ public class MorningSequenceManager : MonoBehaviour
         else playerController.enabled = false;
 
         playerBody.position = bedPosition.position;
+
+        // Hold here while the start menu is up: eyes open so the (blurred) room shows behind it,
+        // alarm paused until the player presses Play
+        if (MainMenu.IsOpen)
+        {
+            bool alarmRinging = alarmClockAudio != null && alarmClockAudio.isPlaying;
+            if (alarmRinging) alarmClockAudio.Pause();
+            topLid.localScale = new Vector3(1f, 0f, 1f);
+            bottomLid.localScale = new Vector3(1f, 0f, 1f);
+
+            while (MainMenu.IsOpen) yield return null;
+
+            if (alarmRinging) alarmClockAudio.UnPause();
+        }
+
+        AnalyticsManager.BeginPlaythrough();
 
         // Force eyelids completely shut (100% black screen)
         topLid.localScale = Vector3.one;

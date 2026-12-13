@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -6,8 +8,15 @@ public class TutorialManager : MonoBehaviour
 {
     public static TutorialManager Instance { get; private set; }
 
-    enum Step { NotStarted, GoToDesk, GoToTaskList, DoFirstTask, Finished }
+    enum Step { NotStarted, GoToDesk, GoToTaskList, DoingTasks, Finished }
     Step step = Step.NotStarted;
+
+    [Serializable]
+    public class TaskStage
+    {
+        public string[] taskIds;
+        public TaskStage(params string[] ids) { taskIds = ids; }
+    }
 
     [Header("Guide")]
     [SerializeField] Transform player;
@@ -16,20 +25,29 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] float deskRadius = 2.5f;
     [SerializeField] GuideMarker marker;
 
-    [Header("First task")]
-    [SerializeField] string firstTaskId = "task1";
+    [Header("Task order")]
+    [Tooltip("Tasks unlock one stage at a time. The first stage unlocks when the task list is found; " +
+             "each later stage unlocks once every task in the stage before it is done. All other tasks stay locked.")]
+    [SerializeField] List<TaskStage> stages = new List<TaskStage>
+    {
+        new TaskStage("water_plant"),
+        new TaskStage("catch_rat", AnalyticsManager.BrushingTask),
+        new TaskStage(AnalyticsManager.BreakfastTask),
+    };
 
     [Header("UI")]
     [SerializeField] GameObject quickAccessButton;   // top-left button
     [SerializeField] TMP_Text tipText;
     [SerializeField] float tipSeconds = 8f;
-    [TextArea]
-    [SerializeField]
-    string tipMessage =
-        "The more objects you interact with, the more tasks will appear in your task list.\n" +
-        "Open it any time with the button in the top-left corner (or press Tab).";
+    [SerializeField] string findListMessage = "Find the task list.";
+
+    [SerializeField] string quickAccessHint = "Open your task list any time with [Tab].";
+    [SerializeField] string allDoneMessage = "All tasks done!";
 
     public bool QuickAccessUnlocked { get; private set; }
+
+    int stageIndex = -1;    // -1 = task list not found yet
+    Coroutine tipRoutine;
 
     void Awake()
     {
@@ -40,8 +58,13 @@ public class TutorialManager : MonoBehaviour
 
     void Start()
     {
-        TaskManager.Instance.TaskCompleted += OnTaskCompleted;
+        var tm = TaskManager.Instance;
+        tm.TaskCompleted += OnTaskCompleted;
         UIStyle.ApplyUnlessOverridden(tipText, UIStyle.Preset.Tip);
+
+        // Everything starts locked; stages unlock in order.
+        // (Tasks that minigames register later are added locked already.)
+        foreach (var t in tm.Tasks) tm.Lock(t.id);
     }
     void OnDestroy() { if (TaskManager.Instance != null) TaskManager.Instance.TaskCompleted -= OnTaskCompleted; }
 
@@ -51,6 +74,7 @@ public class TutorialManager : MonoBehaviour
         if (step != Step.NotStarted) return;
         step = Step.GoToDesk;
         marker.SetTarget(deskPoint);
+        ShowTip(findListMessage, 0f);
     }
 
     void Update()
@@ -67,30 +91,72 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    // Called by the task list before its popup opens
     public void NotifyTaskListInteracted()
     {
-        if (step == Step.GoToTaskList)
-        {
-            marker.Hide();
-            step = Step.DoFirstTask;
-        }
+        if (stageIndex >= 0) return;
+        if (marker) marker.Hide();
+        HideTip();
+        step = Step.DoingTasks;
+        UnlockStage(0);
     }
 
     void OnTaskCompleted(string id)
     {
-        if (step != Step.DoFirstTask || id != firstTaskId) return;
-        step = Step.Finished;
-        QuickAccessUnlocked = true;
-        if (quickAccessButton) quickAccessButton.SetActive(true);
-        StartCoroutine(ShowTip());
+        if (stageIndex < 0 || stageIndex >= stages.Count) return;
+        if (Array.IndexOf(stages[stageIndex].taskIds, id) < 0) return;
+        if (!StageDone(stages[stageIndex])) return;
+
+        bool firstStage = stageIndex == 0;
+        if (firstStage)
+        {
+            QuickAccessUnlocked = true;
+            if (quickAccessButton) quickAccessButton.SetActive(true);
+        }
+        else
+        {
+            stageIndex = stages.Count;
+            step = Step.Finished;
+            ShowTip(allDoneMessage, tipSeconds);
+        }
     }
 
-    IEnumerator ShowTip()
+    void UnlockStage(int index)
     {
-        if (tipText == null) yield break;
-        tipText.text = UIStyle.Keys(tipMessage);
+        stageIndex = index;
+        if (index >= stages.Count) return;
+        foreach (var id in stages[index].taskIds) TaskManager.Instance.Unlock(id);
+    }
+
+    static bool StageDone(TaskStage stage)
+    {
+        var tm = TaskManager.Instance;
+        foreach (var id in stage.taskIds)
+            if (tm.Has(id) && !tm.IsDone(id)) return false;    // ids missing from the list don't block the stage
+        return true;
+    }
+
+    // seconds <= 0 keeps the tip up until HideTip
+    void ShowTip(string message, float seconds)
+    {
+        if (tipText == null) return;
+        if (tipRoutine != null) StopCoroutine(tipRoutine);
+        tipText.text = UIStyle.Keys(message);
         tipText.gameObject.SetActive(true);
-        yield return new WaitForSeconds(tipSeconds);
-        tipText.gameObject.SetActive(false);
+        tipRoutine = seconds > 0f ? StartCoroutine(HideAfter(seconds)) : null;
+    }
+
+    void HideTip()
+    {
+        if (tipRoutine != null) StopCoroutine(tipRoutine);
+        tipRoutine = null;
+        if (tipText) tipText.gameObject.SetActive(false);
+    }
+
+    IEnumerator HideAfter(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        tipRoutine = null;
+        if (tipText) tipText.gameObject.SetActive(false);
     }
 }

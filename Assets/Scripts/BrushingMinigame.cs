@@ -121,6 +121,7 @@ public class BrushingMinigame : MonoBehaviour
     public void Open()
     {
         if (isOpen) return;
+        if (!TaskManager.CanStart(taskId)) return;
 
         // Inspector slots can get cleared when scripts change; find the player scripts if so
         if (playerController == null) playerController = FindFirstObjectByType<FirstPersonController>();
@@ -261,7 +262,6 @@ public class BrushingMinigame : MonoBehaviour
                 finishTimer = finishDelay;
                 if (TaskManager.Instance != null)
                 {
-                    TaskManager.Instance.Unlock(taskId);    // in case it was never shown on the list
                     TaskManager.Instance.Complete(taskId);
                 }
                 AnalyticsManager.CompleteTask(taskId);

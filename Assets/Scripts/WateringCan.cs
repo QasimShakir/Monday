@@ -47,6 +47,7 @@ public class WateringCan : MonoBehaviour
     public void Water()
     {
         if (pouring) return;
+        if (!TaskManager.CanStart(taskId)) return;
         if (pourPose == null) { Debug.LogError("[WateringCan] Pour Pose is not set.", this); return; }
         StartCoroutine(Pour());
     }
@@ -73,7 +74,6 @@ public class WateringCan : MonoBehaviour
 
         if (TaskManager.Instance != null)
         {
-            TaskManager.Instance.Unlock(taskId);    // in case it was never shown on the list
             TaskManager.Instance.Complete(taskId);
         }
         AnalyticsManager.CompleteTask(taskId);
