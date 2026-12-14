@@ -1,0 +1,10 @@
+Sound credits: the files here were renamed to say what they are. Original download names:
+
+voice_wheres_my_alarm.mp3  <- 03-12-2026 00.04.mp3 (team recording)
+voice_yawn.mp3             <- 03-12-2026 00.06.mp3 (team recording)
+sfx_alarm_clock.wav        <- freesound_community-alarm-clock-90867.wav (Pixabay, freesound_community)
+sfx_rat_scratching.mp3     <- freesound_community-scratching-on-box-40160.mp3 (Pixabay, freesound_community)
+sfx_rat_squeak.mp3         <- sound_garage-rat-squeaks-4-fx-396298.mp3 (Pixabay, sound_garage)
+sfx_rummage.mp3            <- freesound_community-backpack-rummaging-69868.mp3 (Pixabay, freesound_community)
+sfx_door_rattle.mp3        <- freesound_community-rattling-door-81387.mp3 (Pixabay, freesound_community)
+sfx_keys_jingle.mp3        <- xpmonster-jingling-keys-419578.mp3 (Pixabay, xpmonster)

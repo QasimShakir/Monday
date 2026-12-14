@@ -10,7 +10,7 @@ using UnityEngine.Rendering;
 /// </summary>
 public static class SkylightRoofBuilder
 {
-    const string MaterialFolder = "Assets/Materials/Skylight";
+    const string MaterialFolder = "Assets/Art/Materials/Skylight";
     const string GlassPath = MaterialFolder + "/Skylight_Glass.mat";
     const string FramePath = MaterialFolder + "/Skylight_Frame.mat";
 
@@ -74,8 +74,8 @@ public static class SkylightRoofBuilder
     static void EnsureFolder()
     {
         if (AssetDatabase.IsValidFolder(MaterialFolder)) return;
-        if (!AssetDatabase.IsValidFolder("Assets/Materials")) AssetDatabase.CreateFolder("Assets", "Materials");
-        AssetDatabase.CreateFolder("Assets/Materials", Path.GetFileName(MaterialFolder));
+        if (!AssetDatabase.IsValidFolder("Assets/Art/Materials")) AssetDatabase.CreateFolder("Assets/Art", "Materials");
+        AssetDatabase.CreateFolder("Assets/Art/Materials", Path.GetFileName(MaterialFolder));
     }
 
     static Material GetOrCreateFrameMaterial()

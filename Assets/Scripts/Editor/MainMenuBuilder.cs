@@ -13,7 +13,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class MainMenuBuilder
 {
-    const string Folder = "Assets/Objects";
+    const string Folder = "Assets/UI/Menu";
     const string PanelPath = Folder + "/Menu Panel.png";
     const string TitlePath = Folder + "/Monday.png";
     const string ButtonPath = Folder + "/Play button.png";

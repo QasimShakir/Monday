@@ -18,7 +18,7 @@ public static class BreakfastItemsMenu
     // Sizes below are real-world metres; if items look too big or small, scale the group.
     const float K = 4.7f;
 
-    const string Folder = "Assets/Breakfast";
+    const string Folder = "Assets/Art/Breakfast";
 
     // ---------- Menu ----------
 
@@ -586,7 +586,7 @@ public static class BreakfastItemsMenu
 
     static void EnsureFolder(string sub)
     {
-        if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets", "Breakfast");
+        if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/Art", "Breakfast");
         if (!AssetDatabase.IsValidFolder(Folder + "/" + sub)) AssetDatabase.CreateFolder(Folder, sub);
     }
 }
