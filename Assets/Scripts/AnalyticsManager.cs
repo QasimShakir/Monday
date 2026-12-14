@@ -16,9 +16,13 @@ public class AnalyticsManager : MonoBehaviour
     public const string AlarmTask = "alarm_off";
     public const string BrushingTask = "brush_teeth";
     public const string BreakfastTask = "make_breakfast";
+    public const string WaterPlantTask = "water_plant";
+    public const string RatTask = "catch_rat";
+    public const string KeysTask = "find_keys";
 
-    // game_completed is sent once all of these are done. Add the curtains here later.
-    private static readonly string[] requiredTasks = { AlarmTask, BrushingTask, BreakfastTask };
+    // game_completed is sent once all of these are done
+    private static readonly string[] requiredTasks =
+        { AlarmTask, WaterPlantTask, RatTask, BrushingTask, BreakfastTask, KeysTask };
 
     private static AnalyticsManager instance;
 

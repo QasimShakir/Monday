@@ -5,6 +5,11 @@ public class TaskListInteractable : MonoBehaviour
 {
     [SerializeField] SkinnedMeshRenderer scroll;
     [SerializeField] float unrollSeconds = 1.5f;   // how long the unroll takes
+    [Tooltip("Grows the Box Collider at the start of the game so it covers the rolled-up scroll " +
+             "(the collider fitted in the editor only covers the flat sheet, which the crosshair misses).")]
+    [SerializeField] bool fitColliderToRolledScroll = true;
+    [Tooltip("How far the collider reaches above the top of the rolled scroll (world units). Bigger = easier to aim at.")]
+    [SerializeField] float extraHeight = 2.5f;
 
     bool opened, busy;
     int shapeCount;
@@ -19,6 +24,31 @@ public class TaskListInteractable : MonoBehaviour
         shapeCount = scroll != null && scroll.sharedMesh != null ? scroll.sharedMesh.blendShapeCount : 0;
         Debug.Log("TaskList scroll has " + shapeCount + " blendshapes");
         SetRoll(1f);   // start rolled up
+        if (fitColliderToRolledScroll) FitColliderToScroll();
+    }
+
+    // Makes the Box Collider cover both the flat sheet it was fitted to and the rolled-up scroll
+    void FitColliderToScroll()
+    {
+        BoxCollider box = GetComponent<BoxCollider>();
+        if (box == null || scroll == null) return;
+
+        // The scroll's current (rolled) shape, in this object's local space
+        var baked = new Mesh();
+        scroll.BakeMesh(baked, false);
+        Vector3[] verts = baked.vertices;
+        Destroy(baked);
+        if (verts.Length == 0) return;
+
+        Bounds b = new Bounds(box.center, box.size);   // keep the flat sheet covered too
+        foreach (Vector3 v in verts)
+            b.Encapsulate(transform.InverseTransformPoint(scroll.transform.TransformPoint(v)));
+
+        // Stretch it straight up, above the top of the roll
+        Vector3 up = transform.InverseTransformVector(Vector3.up * extraHeight);
+        b.Encapsulate(new Bounds(b.center + up, b.size));
+        box.center = b.center;
+        box.size = b.size;
     }
 
     // Call this from your Interactable's On Interact event

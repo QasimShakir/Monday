@@ -33,6 +33,7 @@ public class TutorialManager : MonoBehaviour
         new TaskStage("water_plant"),
         new TaskStage("catch_rat", AnalyticsManager.BrushingTask),
         new TaskStage(AnalyticsManager.BreakfastTask),
+        new TaskStage(AnalyticsManager.KeysTask),
     };
 
     [Header("UI")]
@@ -107,11 +108,21 @@ public class TutorialManager : MonoBehaviour
         if (Array.IndexOf(stages[stageIndex].taskIds, id) < 0) return;
         if (!StageDone(stages[stageIndex])) return;
 
-        bool firstStage = stageIndex == 0;
-        if (firstStage)
+        // Finishing the first stage also unlocks Tab for the task list
+        if (stageIndex == 0)
         {
             QuickAccessUnlocked = true;
             if (quickAccessButton) quickAccessButton.SetActive(true);
+            ShowTip(quickAccessHint, tipSeconds);
+        }
+
+        // Next stage, skipping any with nothing left to do (e.g. ids not on the task list)
+        int next = stageIndex + 1;
+        while (next < stages.Count && StageDone(stages[next])) next++;
+
+        if (next < stages.Count)
+        {
+            UnlockStage(next);
         }
         else
         {

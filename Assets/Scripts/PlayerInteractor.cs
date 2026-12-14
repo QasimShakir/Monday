@@ -5,6 +5,9 @@ using TMPro;
 public class PlayerInteractor : MonoBehaviour
 {
     public float interactionDistance = 3f;
+    [Tooltip("Debugging: logs to the Console whatever the crosshair is pointing at, each time it changes.")]
+    public bool logLookTarget = false;
+    Collider lastLogged;
     [Tooltip("Closest a carried object is held to the camera. Bigger objects are held further away so they fit.")]
     public float holdDistance = 1.5f;
 
@@ -157,14 +160,17 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
-        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance,
-                             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            return;
+        bool hitSomething = Physics.Raycast(ray, out RaycastHit hit, interactionDistance,
+                                            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        if (logLookTarget) LogLookTarget(ray, hitSomething ? hit.collider : null);
+        if (!hitSomething) return;
 
         Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
         Pickupable pickupable = hit.collider.GetComponentInParent<Pickupable>();
         LookUnderSpot lookUnder = hit.collider.GetComponentInParent<LookUnderSpot>();
         if (lookUnder != null && !lookUnder.CanLookUnder) lookUnder = null;
+        KeySearchSpot searchSpot = hit.collider.GetComponentInParent<KeySearchSpot>();
+        if (searchSpot != null && !searchSpot.CanSearch) searchSpot = null;
 
         // Breakfast things that work with empty hands (stove knob, eating, scraping the pan)
         BreakfastItem breakfastItem = FindBreakfastItem(ray, hit);
@@ -174,6 +180,7 @@ public class PlayerInteractor : MonoBehaviour
         // One prompt listing every action available on this object
         string prompt = "";
         if (breakfastUse != null) prompt += "[E] " + breakfastUse + "   ";
+        else if (searchSpot != null) prompt += "[Hold E] Search the " + searchSpot.displayName + "   ";
         else if (interactable != null) prompt += "[E] " + (string.IsNullOrEmpty(interactable.prompt) ? "Inspect" : interactable.prompt) + "   ";
         if (lookUnder != null) prompt += "[F] Look under   ";
         if (pickupable != null) prompt += "[Left Click] Pick up";
@@ -181,6 +188,10 @@ public class PlayerInteractor : MonoBehaviour
 
         if (breakfastUse != null)
             BreakfastGame.Instance.Use(null, breakfastItem, Input.GetKeyDown(KeyCode.E), Input.GetKey(KeyCode.E));
+        else if (searchSpot != null)
+        {
+            if (Input.GetKey(KeyCode.E)) KeyHuntMinigame.Instance.Search(searchSpot);
+        }
         else if (interactable != null && Input.GetKeyDown(KeyCode.E)) interactable.TriggerInteraction();
         if (lookUnder != null && Input.GetKeyDown(KeyCode.F)) lookUnder.LookUnder();
 
@@ -213,6 +224,28 @@ public class PlayerInteractor : MonoBehaviour
         return best;
     }
 
+    // Debugging: names what the crosshair hits first, plus anything else along the ray
+    void LogLookTarget(Ray ray, Collider first)
+    {
+        if (first == lastLogged) return;
+        lastLogged = first;
+        if (first == null) { Debug.Log("[Look] nothing within " + interactionDistance); return; }
+
+        var all = Physics.RaycastAll(ray, 100f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(all, (a, b) => a.distance.CompareTo(b.distance));
+        var sb = new System.Text.StringBuilder("[Look] hits " + Path(first.transform) + "   | further along the ray:");
+        foreach (var h in all)
+            if (h.collider != first) sb.Append("  " + Path(h.collider.transform) + " (" + h.distance.ToString("0.0") + ")");
+        Debug.Log(sb.ToString(), first);
+    }
+
+    static string Path(Transform t)
+    {
+        string p = t.name;
+        for (int i = 0; i < 2 && t.parent != null; i++) { t = t.parent; p = t.name + "/" + p; }
+        return p;
+    }
+
     // Checks everything along the ray, so the bed's collider can't hide the clock from the player
     void LookForAlarm(Ray ray, MorningSequenceManager morning)
     {
@@ -222,7 +255,7 @@ public class PlayerInteractor : MonoBehaviour
             Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
             if (!morning.IsActiveAlarm(interactable)) continue;
 
-            ShowPrompt("[E] Inspect");
+            ShowPrompt("[E] " + (string.IsNullOrEmpty(interactable.prompt) ? "Inspect" : interactable.prompt));
             if (Input.GetKeyDown(KeyCode.E)) interactable.TriggerInteraction();
             return;
         }

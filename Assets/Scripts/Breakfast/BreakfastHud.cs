@@ -11,6 +11,7 @@ public class BreakfastHud : MonoBehaviour
 {
     RectTransform card;
     TextMeshProUGUI steps;
+    TextMeshProUGUI title;
     TextMeshProUGUI feedback;
     float feedbackTimer;
     Coroutine feedbackPop;
@@ -63,7 +64,7 @@ public class BreakfastHud : MonoBehaviour
         layout.childForceExpandHeight = false;
         card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        var title = Text("Title", card, 48f, TextAlignmentOptions.Left);
+        title = Text("Title", card, 48f, TextAlignmentOptions.Left);
         UIStyle.Apply(title, UIStyle.Preset.Note);
         title.fontStyle = FontStyles.Bold;
         title.text = "Breakfast";
@@ -182,6 +183,12 @@ public class BreakfastHud : MonoBehaviour
     public void SetCardVisible(bool visible)
     {
         card.gameObject.SetActive(visible);
+    }
+
+    // The card's heading ("Breakfast" unless changed; the key hunt reuses this HUD)
+    public void SetTitle(string text)
+    {
+        title.text = text;
     }
 
     public void SetSteps(string richText)
