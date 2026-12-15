@@ -245,19 +245,8 @@ public partial class BreakfastGame
             if (ring != null) ring.gameObject.SetActive(false);
             return;
         }
-        if (ring == null)
-        {
-            var go = new GameObject("BreakfastRing", typeof(MeshFilter), typeof(MeshRenderer));
-            go.GetComponent<MeshFilter>().sharedMesh = BreakfastFx.RingMesh(0.43f);
-            var r = go.GetComponent<MeshRenderer>();
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.material = new Material(Shader.Find("Sprites/Default"));
-            ring = go.transform;
-        }
-        ring.gameObject.SetActive(true);
-        ring.SetPositionAndRotation(at, Quaternion.identity);
-        ring.localScale = new Vector3(diameter, 1f, diameter);
-        ring.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f, alpha);
+        if (ring == null) ring = CircleMarker.Create("BreakfastRing").transform;
+        CircleMarker.Show(ring.GetComponent<LineRenderer>(), at, diameter, 0.07f, new Color(1f, 1f, 1f, alpha));
     }
 
     // ---------- 1. Eggs into the pan: steer the stream to cover the pan ----------

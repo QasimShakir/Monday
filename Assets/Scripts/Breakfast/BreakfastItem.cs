@@ -16,6 +16,13 @@ public class BreakfastItem : MonoBehaviour
     public Transform turnPart;
     [Tooltip("Burner only: how close (sideways) the pan has to be to count as on the stove.")]
     public float radius = 0.7f;
+    [Tooltip("Burner only: particle flame, played while the stove is on.")]
+    public ParticleSystem flame;
+    [Tooltip("Burner only: optional orange light that flickers while the stove is on.")]
+    public Light flameLight;
+
+    float lightIntensity;
+    bool lit;
 
     Vector3 fullScale, fullPos;
     bool measured;
@@ -24,6 +31,21 @@ public class BreakfastItem : MonoBehaviour
     {
         Measure();
         if (contents != null && role != Role.Burner) contents.gameObject.SetActive(false);
+
+        if (flame != null) flame.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (flameLight != null)
+        {
+            lightIntensity = flameLight.intensity;
+            flameLight.enabled = false;
+        }
+    }
+
+    void Update()
+    {
+        // Flicker the burner light while lit
+        if (!lit || flameLight == null) return;
+        float n = Mathf.PerlinNoise(Time.time * 8f, 0.37f);
+        flameLight.intensity = lightIntensity * Mathf.Lerp(0.75f, 1.15f, n);
     }
 
     void Measure()
@@ -34,7 +56,8 @@ public class BreakfastItem : MonoBehaviour
         measured = true;
     }
 
-    // Show or hide the contents in a colour
+    // Show or hide the contents. They keep the material set on them in the editor;
+    // 'color' is ignored and only kept so the callers don't change.
     public void Show(bool visible, Color color)
     {
         if (contents == null) return;
@@ -42,7 +65,6 @@ public class BreakfastItem : MonoBehaviour
         contents.gameObject.SetActive(visible);
         contents.transform.localScale = fullScale;
         contents.transform.localPosition = fullPos;
-        if (visible) contents.material.color = color;
     }
 
     // Shown with its middle at worldPoint (seen from above), e.g. where the omelette landed
@@ -68,20 +90,21 @@ public class BreakfastItem : MonoBehaviour
         Vector3 p = fullPos; p.y = bottom + s.y;
         contents.transform.localScale = s;
         contents.transform.localPosition = p;
-        contents.material.color = color;
     }
 
-    public void SetColor(Color color)
-    {
-        if (contents != null) contents.material.color = color;
-    }
+    // Contents keep their editor material now; nothing to change
+    public void SetColor(Color color) { }
 
-    // Colour plus a glow (the burner flame). 0 = no glow.
+    // Burner: plays the particle flame and light when strength > 0, stops them at 0
     public void SetGlow(Color color, float strength)
     {
-        if (contents == null) return;
-        Material m = contents.material;
-        m.color = color;
-        if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", color * strength);
+        bool on = strength > 0f;
+        if (flame != null && on != lit)
+        {
+            if (on) flame.Play(true);
+            else flame.Stop(true, ParticleSystemStopBehavior.StopEmitting);   // let the last flames die out
+        }
+        if (flameLight != null) flameLight.enabled = on;
+        lit = on;
     }
 }

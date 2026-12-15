@@ -52,33 +52,7 @@ public class PlayerInteractor : MonoBehaviour
     // A thin outline ring showing where the carried object will be put down
     static Transform CreatePlaceMarker()
     {
-        const int segments = 64;
-        const float outer = 0.5f, inner = 0.46f;
-        var verts = new Vector3[segments * 2];
-        var tris = new int[segments * 6];
-        for (int i = 0; i < segments; i++)
-        {
-            float a = i * Mathf.PI * 2f / segments;
-            Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            verts[i * 2] = dir * outer;
-            verts[i * 2 + 1] = dir * inner;
-
-            int next = (i + 1) % segments;
-            int t = i * 6;
-            tris[t] = i * 2; tris[t + 1] = i * 2 + 1; tris[t + 2] = next * 2;
-            tris[t + 3] = next * 2; tris[t + 4] = i * 2 + 1; tris[t + 5] = next * 2 + 1;
-        }
-        var mesh = new Mesh { name = "PlaceRing", vertices = verts, triangles = tris };
-        mesh.RecalculateBounds();
-
-        var marker = new GameObject("PlaceMarker", typeof(MeshFilter), typeof(MeshRenderer));
-        marker.GetComponent<MeshFilter>().sharedMesh = mesh;
-        var r = marker.GetComponent<MeshRenderer>();
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        r.receiveShadows = false;
-        r.material = new Material(Shader.Find("Sprites/Default")) { color = new Color(1f, 1f, 1f, 0.7f) };   // draws both sides
-        marker.SetActive(false);
-        return marker.transform;
+        return CircleMarker.Create("PlaceMarker").transform;
     }
 
     // Puts the hold point in the lower right of the view, far enough away for this object to fit
@@ -129,10 +103,8 @@ public class PlayerInteractor : MonoBehaviour
             bool canPlace = FindPlaceSpot(ray, out Vector3 spot);
             if (canPlace && placeMarker != null)
             {
-                placeMarker.gameObject.SetActive(true);
-                placeMarker.position = spot + Vector3.up * 0.01f;
-                placeMarker.rotation = Quaternion.identity;
-                placeMarker.localScale = new Vector3(placeMarkerSize, 1f, placeMarkerSize);
+                CircleMarker.Show(placeMarker.GetComponent<LineRenderer>(), spot + Vector3.up * 0.01f,
+                                  placeMarkerSize, 0.04f, new Color(1f, 1f, 1f, 0.7f));
             }
             string carryPrompt = canPlace ? "[Left Click] Put down" : "[Left Click] Drop";
             ShowPrompt(use != null ? "[E] " + use + "   " + carryPrompt : carryPrompt);

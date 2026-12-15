@@ -21,6 +21,10 @@ public class PlayerLook : MonoBehaviour
 
     void Update()
     {
+        // Only the drowsy wake-up look is done here. After that FirstPersonController turns the
+        // camera; if both did, the interaction ray would point off from what's on screen.
+        if (!isDrowsy) return;
+
         float targetMouseX = Input.GetAxisRaw("Mouse X") * sensitivity;
         float targetMouseY = Input.GetAxisRaw("Mouse Y") * sensitivity;
 

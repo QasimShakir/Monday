@@ -22,6 +22,17 @@ public class FirstPersonController : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
     }
 
+    // Carry on from wherever the camera is pointing now (after the wake-up sequence, after a
+    // minigame), instead of snapping back to looking straight ahead
+    void OnEnable()
+    {
+        Camera cam = GetComponentInChildren<Camera>();
+        if (cam == null) return;
+        float pitch = cam.transform.localEulerAngles.x;
+        if (pitch > 180f) pitch -= 360f;
+        cameraVerticalAngle = Mathf.Clamp(pitch, -90f, 90f);
+    }
+
     void Update()
     {
         // 1. Camera Look
