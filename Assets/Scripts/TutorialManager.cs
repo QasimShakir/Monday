@@ -47,6 +47,11 @@ public class TutorialManager : MonoBehaviour
 
     public bool QuickAccessUnlocked { get; private set; }
 
+    // True from the moment the Tab hint appears until the player has opened the task list
+    // with Tab and closed it again. The noticeboard holds its notes back meanwhile.
+    public bool WaitingForQuickAccess { get; private set; }
+    bool openedWithTab;
+
     int stageIndex = -1;    // -1 = task list not found yet
     Coroutine tipRoutine;
 
@@ -102,6 +107,20 @@ public class TutorialManager : MonoBehaviour
         UnlockStage(0);
     }
 
+    // Called by the popup when Tab opens it: the hint has done its job
+    public void NotifyOpenedWithTab()
+    {
+        if (!WaitingForQuickAccess || openedWithTab) return;
+        openedWithTab = true;
+        HideTip();
+    }
+
+    // Called by the popup when it closes
+    public void NotifyTaskListClosed()
+    {
+        if (openedWithTab) WaitingForQuickAccess = false;
+    }
+
     void OnTaskCompleted(string id)
     {
         if (stageIndex < 0 || stageIndex >= stages.Count) return;
@@ -113,7 +132,8 @@ public class TutorialManager : MonoBehaviour
         {
             QuickAccessUnlocked = true;
             if (quickAccessButton) quickAccessButton.SetActive(true);
-            ShowTip(quickAccessHint, tipSeconds);
+            WaitingForQuickAccess = true;
+            ShowTip(quickAccessHint, 0f);    // stays until Tab is pressed
         }
 
         // Next stage, skipping any with nothing left to do (e.g. ids not on the task list)
@@ -128,6 +148,7 @@ public class TutorialManager : MonoBehaviour
         {
             stageIndex = stages.Count;
             step = Step.Finished;
+            WaitingForQuickAccess = false;    // never hold the last notes back
             ShowTip(allDoneMessage, tipSeconds);
         }
     }
@@ -157,7 +178,7 @@ public class TutorialManager : MonoBehaviour
         tipRoutine = seconds > 0f ? StartCoroutine(HideAfter(seconds)) : null;
     }
 
-    void HideTip()
+    public void HideTip()
     {
         if (tipRoutine != null) StopCoroutine(tipRoutine);
         tipRoutine = null;

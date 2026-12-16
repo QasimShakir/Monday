@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,6 +9,7 @@ using UnityEngine.UI;
 //  - Every time a task is completed, the next paper piece appears on the board, with a
 //    "Note 1/5" counter on screen. The pieces are Quads you place on the board yourself,
 //    switched off in the scene; their words are written on them at runtime.
+//    The first piece waits until the player has tried the Tab hint (TutorialManager).
 //  - Once every piece is up, the guide arrow points at the board.
 //  - Reading it (E) shows the full message, the player realises they're late,
 //    the main door may now be opened and the arrow moves to it.
@@ -47,6 +49,7 @@ public class NoticeBoard : MonoBehaviour
     [SerializeField] private string realiseLine = "Wait... WORK! I'm late for work! I have to go, NOW!";
 
     private int pinned;
+    private int waitingPins;    // tasks completed whose piece isn't up yet
     private bool read;
     private AudioSource audioSource;
     private TextMeshProUGUI counterText, revealText;
@@ -95,13 +98,20 @@ public class NoticeBoard : MonoBehaviour
     private void OnTaskCompleted(string id)
     {
         if (!enabled) return;
-        StartCoroutine(PinLater());
+        waitingPins++;
+        if (waitingPins == 1) StartCoroutine(PinWaiting());
     }
 
-    private IEnumerator PinLater()
+    // Pins the waiting pieces one at a time, so each gets its own "Note 1/5" moment
+    private IEnumerator PinWaiting()
     {
-        yield return new WaitForSeconds(pinDelay);
-        PinNext();
+        while (waitingPins > 0)
+        {
+            yield return new WaitForSeconds(pinDelay);
+            while (TutorialManager.Instance != null && TutorialManager.Instance.WaitingForQuickAccess) yield return null;
+            PinNext();
+            waitingPins--;
+        }
     }
 
     // Testing: in Play mode, click the ⋮ on this component and pick "Pin next piece"
@@ -161,6 +171,7 @@ public class NoticeBoard : MonoBehaviour
     private IEnumerator Reveal()
     {
         if (marker != null) marker.Hide();
+        List<Canvas> hidden = ClearScreen();
         if (revealSting != null) audioSource.PlayOneShot(revealSting);
 
         revealText.text = string.Join(" ", words).ToUpperInvariant();
@@ -168,9 +179,31 @@ public class NoticeBoard : MonoBehaviour
         yield return new WaitForSeconds(2.5f);
         yield return Fade(revealGroup, 0f, 0.6f);
 
+        foreach (Canvas canvas in hidden) if (canvas != null) canvas.enabled = true;
         SubtitleManager.Show(realiseLine, 4f);
         if (KeyHuntMinigame.Instance != null) KeyHuntMinigame.Instance.AllowLeaving();
         if (marker != null && doorPoint != null) marker.SetTarget(doorPoint);
+    }
+
+    // Leaves only the board's message on screen: ends the messages that are up, and switches off
+    // every other screen canvas (crosshair, prompt, notes...). Returns those, to switch back on after.
+    private List<Canvas> ClearScreen()
+    {
+        if (TutorialManager.Instance != null) TutorialManager.Instance.HideTip();
+        SubtitleManager.Hide();
+        if (counterRoutine != null) StopCoroutine(counterRoutine);
+        counterRoutine = null;
+        counterGroup.alpha = 0f;
+
+        var hidden = new List<Canvas>();
+        Canvas own = revealText.canvas.rootCanvas;
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+        {
+            if (!canvas.enabled || !canvas.isRootCanvas || canvas == own || canvas.renderMode == RenderMode.WorldSpace) continue;
+            canvas.enabled = false;
+            hidden.Add(canvas);
+        }
+        return hidden;
     }
 
     private string WordsSoFar()

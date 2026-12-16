@@ -39,7 +39,11 @@ public class TaskListPopup : MonoBehaviour
         if (Time.frameCount == openedFrame) return;
         if (isOpen && (KeyDown("esc") || KeyDown("tab"))) Close();
         else if (!isOpen && KeyDown("tab") &&
-                 (TutorialManager.Instance == null || TutorialManager.Instance.QuickAccessUnlocked)) Open();
+                 (TutorialManager.Instance == null || TutorialManager.Instance.QuickAccessUnlocked))
+        {
+            Open();
+            if (TutorialManager.Instance != null) TutorialManager.Instance.NotifyOpenedWithTab();
+        }
     }
 
     public void Open()
@@ -82,6 +86,8 @@ public class TaskListPopup : MonoBehaviour
             if (go && hiddenPrevActive != null && hiddenPrevActive[i])
                 go.SetActive(true);
         }
+
+        if (TutorialManager.Instance != null) TutorialManager.Instance.NotifyTaskListClosed();
     }
 
     void Refresh()
