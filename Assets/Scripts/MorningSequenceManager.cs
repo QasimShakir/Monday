@@ -41,6 +41,16 @@ public class MorningSequenceManager : MonoBehaviour
     public float yawnDelay = 0.3f;
     public string yawnSubtitle = "[Yawns]";
 
+    [Header("Title Track")]
+    [Tooltip("Music that starts once the yawn has finished. Leave empty for no music.")]
+    public AudioClip titleTrack;
+    [Range(0f, 1f)] public float titleTrackVolume = 0.5f;
+    [Tooltip("Seconds of silence between the end of the yawn and the music starting.")]
+    public float titleTrackDelay = 0.5f;
+    public bool loopTitleTrack = true;
+    [Tooltip("Left empty, a 2D AudioSource is added to this object.")]
+    public AudioSource musicAudio;
+
     [Header("Voice Loudness")]
     [Tooltip("Volume multiplier for the 'where's that alarm' clip. Above 1 boosts it past the normal maximum.")]
     [Range(0f, 6f)] public float wheresAlarmGain = 2.5f;
@@ -174,6 +184,27 @@ public class MorningSequenceManager : MonoBehaviour
         }
     }
 
+    // Yawn first, then the title track once the yawn has finished playing
+    private IEnumerator YawnThenTitleTrack()
+    {
+        yield return PlayVoiceLine(yawnClip, yawnSubtitle, yawnDelay);
+        while (voiceAudio.isPlaying) yield return null;
+
+        if (titleTrack == null) yield break;
+        yield return new WaitForSeconds(titleTrackDelay);
+
+        if (musicAudio == null)
+        {
+            musicAudio = gameObject.AddComponent<AudioSource>();
+            musicAudio.playOnAwake = false;
+            musicAudio.spatialBlend = 0f;   // plain stereo music, not from a spot in the room
+        }
+        musicAudio.clip = titleTrack;
+        musicAudio.volume = titleTrackVolume;
+        musicAudio.loop = loopTitleTrack;
+        musicAudio.Play();
+    }
+
     private IEnumerator FadeVolume(AudioSource source, float target)
     {
         float start = source.volume;
@@ -249,7 +280,7 @@ public class MorningSequenceManager : MonoBehaviour
         KillBlur();
 
         // 3. Stand up and open eyes (with a yawn)
-        StartCoroutine(PlayVoiceLine(yawnClip, yawnSubtitle, yawnDelay));
+        StartCoroutine(YawnThenTitleTrack());
 
         float elapsedTime = 0f;
         Vector3 closed = Vector3.one;

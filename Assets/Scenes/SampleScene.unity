@@ -24223,6 +24223,11 @@ MonoBehaviour:
   yawnClip: {fileID: 8300000, guid: ba7a5d974ba4f654c9b6e59cee1ee73c, type: 3}
   yawnDelay: 0.3
   yawnSubtitle: '[Yawns]'
+  titleTrack: {fileID: 8300000, guid: f7070e95773f7fc4fb84faacff04caf1, type: 3}
+  titleTrackVolume: 0.5
+  titleTrackDelay: 0.5
+  loopTitleTrack: 1
+  musicAudio: {fileID: 0}
   wheresAlarmGain: 2.5
   yawnGain: 2.5
   alarmDuckVolume: 0.35
