@@ -6,15 +6,17 @@ using UnityEngine.UI;
 
 // The ending: put this on a Box Collider (Is Trigger ticked) in the main doorway.
 // Once the player is allowed to leave (the noticeboard has been read), walking into it
-// fades the screen to black, shows the ending text and restarts the game.
+// fades the screen to black, shows the ending text and then plays the credits.
 [RequireComponent(typeof(Collider))]
 public class GameEndTrigger : MonoBehaviour
 {
     [SerializeField] private string endTitle = "You made it out.";
     [SerializeField] private string endSubtitle = "Late, but you made it. Happy Monday.";
-    [Tooltip("Seconds the ending stays up before the game restarts at the main menu.")]
+    [Tooltip("Seconds the ending text stays up before the credits.")]
     [SerializeField] private float endSeconds = 6f;
     [SerializeField] private AudioClip endSound;
+    [Tooltip("Loaded after the ending. It has to be in the build's scene list (File > Build Profiles).")]
+    [SerializeField] private string creditsScene = "Credits";
 
     private bool ended;
 
@@ -80,7 +82,21 @@ public class GameEndTrigger : MonoBehaviour
         group.alpha = 1f;
 
         yield return new WaitForSeconds(endSeconds);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+
+        // Fade the text too, so the credits start from plain black
+        for (float t = 0f; t < 1f; t += Time.deltaTime)
+        {
+            title.alpha = sub.alpha = 1f - t;
+            yield return null;
+        }
+        title.alpha = sub.alpha = 0f;
+
+        if (Application.CanStreamedLevelBeLoaded(creditsScene)) SceneManager.LoadScene(creditsScene);
+        else
+        {
+            Debug.LogError("[GameEnd] The scene \"" + creditsScene + "\" isn't in the build's scene list.", this);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
     }
 
     private static TextMeshProUGUI MakeText(Transform parent, string message, float size, Vector2 offset)

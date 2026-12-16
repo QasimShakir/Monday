@@ -1,0 +1,76 @@
+// What the Credits scene shows. How to write a line is explained at the top of CreditsScreen.cs.
+
+# Monday
+
+# Made by
+Yusra Zulfikar
+Ayaan Merchant
+Qasim Shakir
+
+# 3D models
+// TODO: find the author and licence of these three, then remove the // in front:
+// Knife | ? | ? |
+// Wooden Nightstand | ? | ? |
+// Alarm Clock (Nightstand/clock.fbx) | ? | ? |
+Folded Clothes - Square Scan Challenge | Andre (andrea.nesta) | CC BY 4.0 | https://sketchfab.com/3d-models/folded-clothes-square-scan-challenge-07de2b503170432ca72c1f6cfeace05b
+Graffiti backpack | H_art (Hamza_art1) | CC BY 4.0 | https://sketchfab.com/3d-models/graffiti-backpack-38b1be08f76d425e9e90f1e7493e984d
+Hangers and Long Sleeve Shirt | dudecon | CC BY 4.0 | https://sketchfab.com/3d-models/hangers-and-long-sleeve-shirt-14cc81980a06473a820f811596418fae
+Hangers and Pants | dudecon | CC BY 4.0 | https://sketchfab.com/3d-models/hangers-and-pants-37b92fbde5ca45448c50fc2cb6a376d8
+Hanging Shirt | camillekleinman | CC BY 4.0 | https://sketchfab.com/3d-models/hanging-shirt-by-camille-kleinman-117fc4a6e8304a858dfaf2adc2c782a0
+Folded clothes | 1-3D.com (scan credited to Scopia) | CC BY-SA 4.0 | https://sketchfab.com/3d-models/folded-clothes-ca4932da28ea495db1f9969807d9c107
+Pile of clothes | orphanrtg | CC BY 4.0 | https://sketchfab.com/3d-models/pile-of-clothes-b5a57fb8ff2746e3bd8bfdc4c87f1dad
+Plastic Clothes Basket | Francesco Coldesina (topfrank2013) | CC BY 4.0 | https://sketchfab.com/3d-models/plastic-clothes-basket-28db35b88a174ae9869eba839afc10a9
+Bulletin Board | Kroko.blend | CC BY 4.0 | https://sketchfab.com/3d-models/bulletin-board-8f06a1ffa3ca417e822f038c43d48d54
+Plant In A Boot | Martin Wörister | CC BY-NC-ND 4.0 | https://sketchfab.com/3d-models/plant-in-a-boot-a7f8988772f24c0cb5b07f86791990be
+low poly succulent plant | sam (pigeons) | CC BY 4.0 | https://sketchfab.com/3d-models/low-poly-succulent-plant-3d13414a56ce4126b18e487772d27879
+Stack Of Shelf Clutter (3D Scan A2) | LordSamueliSolo / Lady Lion Studios | CC BY 4.0 | https://sketchfab.com/3d-models/stack-of-shelf-clutter-free-3d-scan-project-a2-407a9dbff07b4e87b5aac362bb79660e
+Wall Shelf with Clutter | anaamxria | Sketchfab Free Standard | https://sketchfab.com/3d-models/wall-shelf-with-clutter-70083076dd084479a402fbf75faf27cd
+Wall mount Hook hanger | draakon_4d | CC BY 4.0 | https://sketchfab.com/3d-models/wall-mount-hook-hanger-clothes-bdc9f8d8c796412f9c1dff3b889442e5
+Simple Old Analog Clock | JudeNavarre | CC BY 4.0 | https://sketchfab.com/3d-models/simple-old-analog-clock-bab054842d044f2ba51cf51fbd66b10b
+Simple Toaster | JudeNavarre | CC BY 4.0 | https://sketchfab.com/3d-models/simple-toaster-2060da0bb7824322a8cacedb45f68c64
+Monster Energy Drink | JudeNavarre | CC BY 4.0 | https://sketchfab.com/3d-models/monster-energy-drink-881f5da66e34400e997f61643d7ecfa4
+"Beverage" Glass Bottle | PG_BOOM | CC BY-NC 4.0 | https://sketchfab.com/3d-models/beverage-glass-bottle-d8f41186861e462485297d4c5ad69621
+Crushed Soda Can | Luis.Eduardo.Nery.Santos | CC BY 4.0 | https://sketchfab.com/3d-models/crushed-soda-can-230d8be1284c497387eabdf01e96e834
+Newspaper Stack | beodun | CC BY 4.0 | https://sketchfab.com/3d-models/newspaper-stack-3620869d4e6f48e5acb61583252fea6c
+Trashbag | Console Art Cybernetic | Sketchfab Free Standard | https://sketchfab.com/3d-models/trashbag-9f566c4b05e04e8a92a7213aa1743ba7
+Keys With Tag | combine_soldier | CC BY 4.0 | https://sketchfab.com/models/a9bced5ac95f49ff849ae3377d391e47
+Low Poly Rat | Tyler Lazzareschi | CC BY 4.0 | https://sketchfab.com/3d-models/low-poly-rat-dd63402df69742e39e989801f282e58a
+Watering Can | Katherina (Kathi_Len) | CC BY 4.0 | https://sketchfab.com/3d-models/watering-can-3f6dee60aa044f4b8cbb3fc6d6d31fe5
+Old Washing Machine (4K) | Minh Nguyen | CC BY-NC 4.0 | https://sketchfab.com/3d-models/old-washing-machine-4k-textures-76784c9a30134ddc8c7605aba8e72a77
+Damaged / Old Wall Material | shirisilber | CC BY 4.0 | https://sketchfab.com/3d-models/damaged-old-wall-material-77e8236d000d4b958181c1089f680693
+Iron Bar Window-10 | 4000z | CC BY 4.0 | https://sketchfab.com/3d-models/iron-bar-window-10-df07c3995d04421abf65fe2a379d36b0
+Ratatouille - Skylight | Alexander James Gate | CC BY 4.0 | https://sketchfab.com/3d-models/ratatouille-skylight-4260d940f0a0474bacd90a489a328f0b
+Stone Floor | 4Engine | CC BY 4.0 | https://sketchfab.com/3d-models/stone-floor-945d60fd01874c029a1e0cdef1184995
+Door with frame | witnessk | CC BY 4.0 | https://sketchfab.com/3d-models/door-with-frame-2f2f149f3ec44d658a02c1f924dfa449
+Simple String Lights | Tazmin | CC BY 4.0 | https://sketchfab.com/3d-models/simple-string-lights-1c0ba51226534223ae20a4f46bf4317b
+celling lights | blenderer | CC BY 4.0 | https://sketchfab.com/3d-models/celling-lights-8156ba1838e54478a5f7367c45a43aeb
+Kitchen models | Kenney, MilkAndBanana, Kay Lousberg | CC0
+Furniture Mega Pack - Free | dlgames | Unity Asset Store EULA | https://assetstore.unity.com/packages/slug/330002
+Free Rug Pack | Azerilo | Unity Asset Store EULA | https://assetstore.unity.com/packages/3d/props/interior/free-rug-pack-118178
+
+# Textures
+Stylized Wood Textures | Camisado Studios | Unity Asset Store EULA | https://assetstore.unity.com/packages/2d/textures-materials/wood/stylized-wood-textures-213607
+Paper texture | fotoblend | Pixabay Content License
+
+# Sounds
+Alarm clock, scratching, rummaging, rattling door | freesound_community | Pixabay Content License
+Rat squeaks | sound_garage | Pixabay Content License
+Jingling keys | xpmonster | Pixabay Content License
+Voices recorded by the team
+
+# Fonts
+Fredoka | The Fredoka Project Authors | SIL OFL 1.1
+Patrick Hand | Patrick Wagesreiter | SIL OFL 1.1
+Lilita One | Juan Montoreano | SIL OFL 1.1
+
+# Licences
+Some assets were resized or given new materials for this game.
+CC BY 4.0: creativecommons.org/licenses/by/4.0
+CC BY-SA 4.0: creativecommons.org/licenses/by-sa/4.0
+CC BY-NC 4.0: creativecommons.org/licenses/by-nc/4.0
+CC BY-NC-ND 4.0: creativecommons.org/licenses/by-nc-nd/4.0
+CC0: creativecommons.org/publicdomain/zero/1.0
+SIL OFL 1.1: openfontlicense.org
+Pixabay: pixabay.com/service/license-summary
+
+# Thanks for playing
